@@ -12,7 +12,7 @@ df = pd.read_csv(BASE / "tirs.csv")
 y = df["machine_failure"]
 
 X = df[["type", "air_temp_k", "process_temp_k", "rot_speed_rpm", "torque_nm", "tool_wear_min"]]
-X = pd.get_dummies(X, columns=["type"], dtype=int)   # turn the letters L/M/H into 0/1 columns
+X = pd.get_dummies(X, columns=["type"], dtype=int)   
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
