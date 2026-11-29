@@ -1,41 +1,46 @@
-# Modelis no sistēmas datiem
+# **Modelis no sistēmas datiem**
 
-A small machine-learning project that predicts whether an industrial machine will fail, using sensor-style measurements.
+Neliels mašīnmācīšanās projekts, kas, izmantojot sensoru tipa mērījumus, prognozē, vai rūpnieciskā iekārta varētu sabojāties.
 
-## What the project does
+## **Projekta darbības apraksts**
 
-- **Dataset:** AI4I 2020 Predictive Maintenance Dataset (UCI Machine Learning Repository, CC BY 4.0). It is a *synthetic* dataset with 10,000 rows describing a machine process: product type (L/M/H), air temperature, process temperature, rotational speed, torque, tool wear, and whether the machine failed.
-- **Cleaning (`tirisana.py`):** reads the original file from `dati/`, renames the awkward column names, removes 27 rows whose failure labels contradict each other, and saves the result as `tirs.csv` (9,973 rows). The original file is never changed.
-- **Prediction goal (`modelis.py`):** trains a Random Forest classifier to predict `machine_failure` (0 = normal, 1 = failure) and compares its test accuracy with a majority-class baseline.
-- **Report:** `rezultati.md` explains the data, the results, the possible errors and the limits of the model.
+- **Datu kopa:** AI4I 2020 prognozējošās apkopes datu kopa (UCI Mašīnmācīšanās krātuve, licence CC BY 4.0). Tā ir *sintētiska* datu kopa ar 10 000 ierakstiem, kas apraksta iekārtas darbības procesu: produkta veids (L/M/H), gaisa temperatūra, procesa temperatūra, rotācijas ātrums, griezes moments, instrumenta nodilums un informācija par to, vai iekārta ir sabojājusies.
+- **Datu tīrīšana (**`tirisana.py`**):** nolasa sākotnējo failu no mapes `dati/`, pārdēvē neskaidros kolonnu nosaukumus, izdzēš 27 ierakstus, kuros bojājumu apzīmējumi ir savstarpēji pretrunīgi, un saglabā rezultātu failā `tirs.csv` (9973 ieraksti). Sākotnējais fails netiek mainīts.
+- **Prognozēšanas mērķis (**`modelis.py`**):** apmāca Random Forest klasifikācijas modeli, lai prognozētu `machine_failure` vērtību (0 = normāla darbība, 1 = bojājums), un salīdzina tā precizitāti ar vairākuma klases bāzes modeli.
+- **Pārskats:** failā `rezultati.md` ir izskaidroti dati, iegūtie rezultāti, iespējamās kļūdas un modeļa ierobežojumi.
 
-## How to run
+## **Kā palaist projektu**
 
-1. Install the libraries:
-   ```
-   pip install pandas scikit-learn
-   ```
-2. Run the cleaning script first (it creates `tirs.csv`):
-   ```
-   python tirisana.py
-   ```
-3. Then run the model script (it reads `tirs.csv`):
-   ```
-   python modelis.py
-   ```
-
-## Required Python libraries
-
-- `pandas`
-- `scikit-learn`
-
-## Files
+**1. Instalē nepieciešamās bibliotēkas:**
 
 ```
-dati/ai4i2020.csv   original dataset (unchanged)
-dati/AVOTS.txt      source, download date, licence
-tirisana.py         data cleaning
-tirs.csv            cleaned dataset
-modelis.py          model training and evaluation
-rezultati.md        results and interpretation
+pip install pandas scikit-learn
+```
+
+**2. Vispirms palaid datu tīrīšanas skriptu (tas izveidos&#x20;**`tirs.csv`**&#x20;failu):**
+
+```
+python tirisana.py
+```
+
+**3. Pēc tam palaid modeļa skriptu (tas nolasīs&#x20;**`tirs.csv`**&#x20;failu):**
+
+```
+python modelis.py
+```
+
+## **Nepieciešamās Python bibliotēkas**
+
+- `pandas` – datu apstrādei un analīzei.
+- `scikit-learn` – mašīnmācīšanās modeļa izveidei, apmācībai un novērtēšanai.
+
+## **Projekta failu struktūra**
+
+```
+dati/ai4i2020.csv   sākotnējā datu kopa (nemainīta)
+dati/AVOTS.txt      informācija par avotu, lejupielādes datumu un licenci
+t irisana.py        datu tīrīšanas skripts
+tirs.csv            iztīrītā datu kopa
+modelis.py          modeļa apmācība un novērtēšana
+rezultati.md        rezultāti un to interpretācija
 ```
