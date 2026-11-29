@@ -2,38 +2,45 @@
 
 ## **1. Kas ir šie dati un no kurienes tie nāk?**
 
-Datu kopa satur informāciju par rūpnieciskās iekārtas darbības procesu. Tajā iekļauts produkta kvalitātes veids (L, M vai H), gaisa temperatūra (K), procesa temperatūra (K), rotācijas ātrums (apgr./min), griezes moments (Nm), instrumenta nodilums (minūtēs), kopējais `machine failure` apzīmējums (1 = bojājums, 0 = normāla darbība), kā arī piecas kolonnas, kas norāda, kāda veida bojājums ir noticis: instrumenta nodiluma bojājums (TWF), siltuma izkliedes bojājums (HDF), jaudas bojājums (PWF), pārslodzes bojājums (OSF) un nejaušs bojājums (RNF).
+Datu kopa satur informāciju par rūpnieciskās iekārtas darbību. Tajā ir šādi dati:
 
-Katrā no 10 000 rindām ir aprakstīts viens iekārtas darbības process.
+- Produkta veids (L, M vai H).
+- Gaisa un procesa temperatūra.
+- Rotācijas ātrums.
+- Griezes moments.
+- Instrumenta nodilums.
+- Informācija par to, vai iekārta ir sabojājusies un kāds ir bojājuma veids.
 
-Šī ir AI4I 2020 prognozējošās apkopes datu kopa no UCI Mašīnmācīšanās krātuves ([https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset?utm_source=chatgpt.com)), kurai ir CC BY 4.0 licence.
+Kopā datu kopā ir 10 000 ierakstu. Katrs ieraksts parāda vienu iekārtas darbības gadījumu.
 
-UCI norāda, ka tā ir *sintētiska* datu kopa, kas izveidota, lai atspoguļotu reālus prognozējošās apkopes datus. Tas nozīmē, ka vērtības ir ģenerētas pēc noteiktiem nosacījumiem, nevis iegūtas, veicot mērījumus reālās iekārtās.
+Dati iegūti no AI4I 2020 prognozējošās apkopes datu kopas, kas pieejama UCI mājaslapā.
 
-Es lejupielādēju failu 29.11.2026. un saglabāju to nemainītu mapē `dati/`. Sīkāka informācija atrodama failā `dati/AVOTS.txt`.
+Dati ir sintētiski, tas nozīmē, ka tie ir mākslīgi izveidoti, lai līdzinātos reālu iekārtu darbības datiem.
 
-## **2. Kādas problēmas bija datos un ko es ar tām izdarīju?**
+Failu es lejupielādēju 29.11.2026. un saglabāju mapē `dati/`. Sīkāka informācija ir failā `dati/AVOTS.txt`.
 
-Es pārbaudīju, vai datos nav trūkstošu vērtību un dublētu rindu. Netika atrasta neviena (0 trūkstošu vērtību un 0 dublētu rindu), tāpēc šajā ziņā datu tīrīšana nebija nepieciešama.
+## **2. Kādas problēmas bija datos un ko es izdarīju?**
 
-Tomēr es atklāju divas citas problēmas.
+Es pārbaudīju, vai datos nav tukšu vietu un dublētu ierakstu. Nekādas šādas problēmas netika atrastas.
 
-**Pirmkārt**, kolonnu nosaukumos bija atstarpes un iekavas (piemēram, `Air temperature [K]`), tāpēc es tos pārdēvēju vienkāršākos nosaukumos, piemēram, `air_temp_k`.
+Tomēr tika atrastas divas citas problēmas:
 
-**Otrkārt**, 27 rindās bija pretrunas starp kopējo bojājuma apzīmējumu un bojājumu veidu kolonnām:
+**Pirmkārt**, kolonnu nosaukumi bija pārāk sarežģīti, tāpēc es tos saīsināju un padarīju vienkāršākus.
 
-- 18 rindās `machine failure = 0`, lai gan nejauša bojājuma (RNF) vērtība bija 1.
-- 9 rindās `machine failure = 1`, lai gan neviens bojājuma veids nebija atzīmēts.
+**Otrkārt**, 27 ierakstos bija nepareiza informācija par iekārtas bojājumiem:
 
-Es izdzēsu šīs 27 rindas, nevis laboju tās, jo nebija iespējams noteikt, kurš no diviem pretrunīgajiem apzīmējumiem ir pareizs. Turklāt 27 rindas veido tikai 0,27% no visiem datiem.
+- 18 ierakstos bija norādīts, ka bojājuma nav, lai gan tas bija atzīmēts.
+- 9 ierakstos bija norādīts bojājums, lai gan neviens bojājuma veids nebija atzīmēts.
 
-Failā sākumā bija arī slēpta baitu secības atzīme (BOM), ko `pandas` bibliotēka parasti apstrādā automātiski. Tomēr drošības nolūkos es izmantoju `utf-8-sig` kodējumu.
+Šos 27 ierakstus es izdzēsu, jo nebija iespējams noteikt, kura informācija ir pareiza.
 
-Pirms datu tīrīšanas bija 10 000 rindu, bet pēc tās palika 9973 rindas. Bojājumu gadījumu skaits samazinājās no 339 līdz 330.
+Failam bija arī īpašs kodējuma simbols (BOM), tāpēc datu nolasīšanai izmantoju `utf-8-sig`.
+
+Pirms tīrīšanas bija 10 000 ierakstu, bet pēc tās palika 9973. Bojājumu gadījumu skaits samazinājās no 339 līdz 330.
 
 ## **3. Ko modelis prognozē un cik labi tas darbojas?**
 
-Modelis prognozē `machine_failure` vērtību (vai iekārta sabojāsies), izmantojot šādus datus:
+Modelis mēģina paredzēt, vai iekārta sabojāsies, izmantojot šādu informāciju:
 
 - Produkta veidu.
 - Gaisa temperatūru.
@@ -42,11 +49,11 @@ Modelis prognozē `machine_failure` vērtību (vai iekārta sabojāsies), izmant
 - Griezes momentu.
 - Instrumenta nodilumu.
 
-Es modelim neiekļāvu piecas bojājumu veidu kolonnas, jo tajās jau ir tieši norādīta atbilde par iespējamo bojājumu.
+Bojājumu veidu kolonnas modelī netika izmantotas, jo tajās jau ir norādīta informācija par bojājumiem.
 
-Tas ir Random Forest (nejaušā meža) klasifikācijas modelis, kas tika apmācīts ar 7978 rindām un pārbaudīts ar 1995 rindām (80/20 sadalījums).
+Tika izmantots Random Forest modelis. Tas tika apmācīts ar 80% datu un pārbaudīts ar atlikušajiem 20%.
 
-**Modeļa darbības rezultāti**
+**Modeļa rezultāti:**
 
 # **98,50%**
 
@@ -54,64 +61,72 @@ Modeļa precizitāte
 
 # **96,69%**
 
-Bāzes modeļa precizitāte
+Vienkāršā modeļa precizitāte
 
 # **55%**
 
-Bojājumu noteikšanas pilnīgums (Recall)
+Atklāto bojājumu īpatsvars
 
 # **100%**
 
-Pozitīvo prognožu precizitāte (Precision)
+Pareizo brīdinājumu īpatsvars
 
-Bāzes modelis vienmēr prognozē, ka bojājuma nebūs.
+Vienkāršais modelis vienmēr paredz, ka iekārta nesabojāsies.
 
-Tātad izveidotais modelis darbojas labāk par bāzes modeli, taču tikai par 1,81 procentpunktu.
+Mans modelis darbojas labāk, taču tam ir arī trūkumi.
 
-Tomēr kopējā precizitāte neatspoguļo vienu būtisku trūkumu: no 1995 pārbaudes rindām tikai 66 bija reāli bojājumi. Modelis atklāja 36 no tiem (pilnīgums jeb Recall – 0,55), bet 30 bojājumus nepamanīja.
+No 66 reāliem bojājumiem modelis atklāja tikai 36. Pārējos 30 tas nepamanīja.
 
-Modelis neradīja nevienu kļūdainu brīdinājumu (Precision – 1,00).
+Toties modelis neizveidoja nevienu kļūdainu brīdinājumu.
 
-## **4. Ko es darītu ar modeļa prognozi, ja tas darbotos reālā sistēmā?**
+## **4. Kā es izmantotu modeļa prognozes reālā sistēmā?**
 
-Ja modelis prognozētu iespējamu bojājumu, uzraudzības sistēma izveidotu brīdinājumu apkopes tehniķim.
+Ja modelis paredzētu iespējamu bojājumu, sistēma nosūtītu brīdinājumu apkopes tehniķim.
 
-Pēc tam tehniķis pārbaudītu konkrētās iekārtas instrumenta nodilumu, griezes momentu un temperatūru. Ja problēma apstiprinātos, viņš nomainītu instrumentu vai ieplānotu apkopi nākamajā plānotajā iekārtas apturēšanas reizē, nevis gaidītu, līdz iekārta pilnībā sabojājas.
+Tehniķis pārbaudītu iekārtas temperatūru, griezes momentu un instrumenta nodilumu.
 
-Galīgo lēmumu pieņem tehniķis, nevis modelis.
+Ja problēma apstiprinātos, viņš veiktu nepieciešamo remontu vai nomainītu instrumentu, lai novērstu nopietnāku bojājumu.
+
+Galīgo lēmumu vienmēr pieņemtu tehniķis, nevis modelis.
 
 ## **5. Kas notiek, ja modelis kļūdās?**
 
-**A. Kļūdains brīdinājums (modelis prognozē bojājumu, bet iekārta darbojas normāli).**
+Ir divi galvenie kļūdu veidi.
 
-Tehniķim jātērē laiks, lai pārbaudītu iekārtu, kurai patiesībā nav problēmu. Sliktākajā gadījumā iekārtu var nevajadzīgi apturēt vai nomainīt instrumentu, kas rada laika un ražošanas izmaksas.
+**A. Kļūdains brīdinājums**
 
-Manā pārbaudes datu kopā šāda kļūda nenotika (0 kļūdainu brīdinājumu no 1929 normālas darbības gadījumiem), taču, izmantojot citus datus, tā varētu rasties.
+Modelis paredz bojājumu, bet iekārta patiesībā darbojas normāli.
 
-**B. Nepamanīts bojājums (modelis prognozē normālu darbību, bet patiesībā ir bojājums).**
+Tādā gadījumā tehniķim lieki jāpārbauda iekārta. Tas var radīt papildu laika un naudas izmaksas.
 
-Brīdinājums netiek izveidots, tāpēc neviens nepārbauda iekārtu un bojājums netiek novērsts laikus. Tā rezultātā iekārta var sabojāties ražošanas laikā.
+Manā pārbaudē šādu kļūdu nebija.
 
-Tas var izraisīt instrumentu vai produktu bojājumus, neplānotu ražošanas pārtraukumu un remonta izmaksas.
+**B. Nepamanīts bojājums**
 
-Manā pārbaudes datu kopā tas notika 30 reizes no 66 reāliem bojājumiem (45%).
+Modelis paredz, ka iekārta darbojas normāli, bet patiesībā tai ir bojājums.
 
-Šai sistēmai nepamanīts bojājums ir nopietnāka problēma. Kļūdains brīdinājums rada papildu pārbaudes izmaksas, savukārt nepamanīts bojājums var izraisīt neplānotu ražošanas pārtraukumu.
+Šādā gadījumā problēma netiek laikus pamanīta un iekārta var sabojāties darba laikā.
 
-Turklāt modelis nepamana gandrīz pusi no visiem bojājumiem. Tāpēc modeļa prognozi „normāla darbība” nevar uzskatīt par pierādījumu tam, ka iekārta ir pilnīgā darba kārtībā.
+Tas var izraisīt ražošanas pārtraukumu, papildu remonta izmaksas un citu detaļu bojājumus.
+
+Manā pārbaudē tas notika 30 reizes no 66 bojājumiem jeb 45% gadījumu.
+
+Šī ir nopietnākā modeļa problēma, jo tas nepamana gandrīz pusi no visiem bojājumiem.
 
 ## **6. Kādiem mērķiem šo modeli NEDRĪKST izmantot?**
 
-Šo modeli nedrīkst izmantot, lai izlaistu vai atceltu regulārās pārbaudes un plānoto apkopi tikai tāpēc, ka modelis prognozē normālu darbību.
+Šo modeli nedrīkst izmantot kā vienīgo veidu, lai pārbaudītu iekārtas stāvokli.
 
-Pārbaudes datos modelis nepamanīja 45% reālo bojājumu. Tāpēc tehniķis, kurš pilnībā paļautos uz modeļa prognozēm, varētu nepārbaudīt iekārtu, kurai patiesībā ir bojājums.
+Nedrīkst atcelt regulārās pārbaudes vai apkopi tikai tāpēc, ka modelis paredz normālu darbību.
 
-Turklāt modelis tika apmācīts ar sintētiskiem datiem, tāpēc pirms tā izmantošanas reālā rūpnīcā tas būtu atkārtoti jāpārbauda ar reālu iekārtu datiem.
+Modelis nepamana 45% no reālajiem bojājumiem, tāpēc uz to nevar pilnībā paļauties.
+
+Turklāt modelis ir izveidots ar mākslīgiem datiem. Pirms izmantošanas reālā rūpnīcā tas būtu jāpārbauda ar reālu iekārtu datiem.
 
 ## **Pašvērtējums**
 
-Man veiksmīgi izdevās izveidot pilnu darba procesu, kurā datu tīrīšana, modelis un pārskats izmanto vienus un tos pašus datus un katru reizi, tos palaižot, iegūst vienādus rezultātus.
+Man izdevās izveidot pilnu darba procesu – pārbaudīt un sakārtot datus, izveidot modeli un pārbaudīt tā rezultātus.
 
-Visgrūtākā daļa bija tā, ka datu kopā nebija trūkstošu vērtību vai dublētu rindu, tāpēc man bija jāmeklē cita veida problēmas. Rezultātā es atradu 27 rindas ar pretrunīgiem bojājumu apzīmējumiem.
+Grūtākais bija atrast problēmas datos, jo tajos nebija tukšu vai dublētu ierakstu. Tomēr es atradu 27 ierakstus ar nepareizu informāciju par bojājumiem.
 
-Nākamajā reizē es izmēģinātu arī citus modeļa iestatījumus, lai tas spētu atklāt vairāk reālo bojājumu, jo pašreizējais modelis atrod tikai 55% no tiem.
+Nākamajā reizē es mēģinātu uzlabot modeli, lai tas spētu atklāt vairāk bojājumu, jo pašlaik tas atrod tikai 55% no tiem.
